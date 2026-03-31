@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="top-bar">
+    <a href="/" class="back-btn">⬅</a>
+    <div>
+        <h2>{{movie.name}}</h2>
+        <p style="color:gray;">Movie runtime: 2h 45m</p>
+    </div>
+</div>
+
+<!-- DATES -->
+<div class="dates">
+    {% for d in dates %}
+    <a href="/theatre/{{movie.name}}?date={{d}}" 
+       class="date {% if selected_date == d %}active{% endif %}">
+        {{d}}
+    </a>
+    {% endfor %}
+</div>
+
+<!-- FILTER -->
+<div class="filters">
+    <span>{{lang}} . {{format}}</span>
+</div>
+
+<!-- THEATRES -->
+{% for t in theatres %}
+<div class="theatre-card">
+
+    <h3>{{t.name}}</h3>
+    <p class="cancel">Non-cancellable</p>
+
+    <div class="timings">
+        {% for time in t.times %}
+        <!-- 🔥 FIX: prevent page reload -->
+        <a href="javascript:void(0)" class="time-box" onclick="openPopup('{{time}}','{{t.name}}')">
+            {{time}}
+        </a>
+        {% endfor %}
+    </div>
+
+</div>
+{% endfor %}
+
+<!-- POPUP -->
+<div id="seatPopup" class="popup-overlay" style="display:none;">
+
+    <div class="popup-box">
+        <h2>How many seats?</h2>
+
+        <div class="numbers">
+            <span onclick="selectSeats(1, event)">1</span>
+            <span onclick="selectSeats(2, event)">2</span>
+            <span onclick="selectSeats(3, event)">3</span>
+            <span onclick="selectSeats(4, event)">4</span>
+            <span onclick="selectSeats(5, event)">5</span>
+            <span onclick="selectSeats(6, event)">6</span>
+        </div>
+
+        <button onclick="goToSeats()">Select Seats</button>
+    </div>
+
+</div>
+
+<script>
+let selectedCount = 0;
+let selectedTime = "";
+let selectedTheatre = "";
+
+// OPEN POPUP
+function openPopup(time, theatre){
+    selectedTime = time;
+    selectedTheatre = theatre;
+    document.getElementById("seatPopup").style.display = "flex";
+}
+
+// SELECT SEATS
+function selectSeats(n, e){
+    selectedCount = n;
+
+    let nums = document.querySelectorAll(".numbers span");
+    nums.forEach(x => x.classList.remove("active"));
+
+    e.target.classList.add("active");
+}
+
+// REDIRECT
+function goToSeats(){
+
+    if(selectedTime === ""){
+        alert("Please select show timing!");
+        return;
+    }
+
+    if(selectedCount === 0){
+        alert("Please select number of seats!");
+        return;
+    }
+
+    let movie = "{{movie.name}}";
+    let date = "{{selected_date}}";
+    let lang = "{{lang}}";
+let format = "{{format}}";
+
+window.location.href = `/seats?count=${selectedCount}&movie=${movie}&date=${date}&time=${selectedTime}&theatre=${selectedTheatre}&lang={{lang}}&format={{format}}`;
+}
+</script>
+
+</body>
+</html>

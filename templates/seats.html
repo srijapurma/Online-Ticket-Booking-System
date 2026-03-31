@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<h2 style="text-align:center;">Select Seats</h2>
+
+<!-- ⭐ RECOMMENDED -->
+<div class="recommend-box">
+    ⭐ Recommended Seats:
+    {% for r,c in best %}
+        <span>{{r}}{{c}}</span>
+    {% endfor %}
+</div>
+
+<!-- ✅ SHOW SELECTED -->
+<div style="text-align:center; margin:10px;">
+    Selected Seats: <span id="selectedSeatsText">None</span>
+</div>
+
+<form method="POST" action="/book">
+
+<div class="theatre">
+
+    <!-- ROW LABELS -->
+    <div class="rows-label">
+        {% for r in "ABCDEFGHIJKLM" %}
+            <div>{{r}}</div>
+        {% endfor %}
+    </div>
+
+    <!-- SEATS -->
+    <div class="seats-container">
+
+        {% for r in "ABCDEFGHIJKLM" %}
+        <div class="seat-row">
+
+            <!-- LEFT BLOCK -->
+            {% for c in range(1,15) %}
+                {% set seat = r ~ c %}
+
+                {% if seat in booked %}
+                    <div class="seat sold"></div>
+
+                {% elif (r, c) in best %}
+                    <div class="seat best" onclick="selectSeat(this,'{{seat}}')">{{c}}</div>
+
+                {% else %}
+                    <div class="seat available" onclick="selectSeat(this,'{{seat}}')">{{c}}</div>
+                {% endif %}
+            {% endfor %}
+
+            <!-- GAP -->
+            <div class="gap"></div>
+
+            <!-- RIGHT BLOCK -->
+            {% for c in range(15,29) %}
+                {% set seat = r ~ c %}
+
+                {% if seat in booked %}
+                    <div class="seat sold"></div>
+
+                {% elif (r, c) in best %}
+                    <div class="seat best" onclick="selectSeat(this,'{{seat}}')">{{c}}</div>
+
+                {% else %}
+                    <div class="seat available" onclick="selectSeat(this,'{{seat}}')">{{c}}</div>
+                {% endif %}
+            {% endfor %}
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<!-- SCREEN -->
+<div class="screen">
+    <div class="screen-box"></div>
+    <p>All eyes this way please!</p>
+</div>
+
+<!-- ✅ HIDDEN INPUTS -->
+<input type="hidden" name="movie" value="{{movie}}">
+<input type="hidden" name="date" value="{{show_date}}">
+<input type="hidden" name="time" value="{{show_time}}">
+<input type="hidden" name="theatre" value="{{theatre}}">
+<input type="hidden" name="lang" value="{{lang}}">
+<input type="hidden" name="format" value="{{format}}">
+
+<!-- MULTIPLE SEATS -->
+<div id="inputs"></div>
+
+<button type="submit" style="margin:30px auto; display:block;">Book Now</button>
+
+</form>
+
+<script>
+let selected = [];
+let maxSeats = Number("{{ count }}");
+
+// SELECT SEAT
+function selectSeat(el, seat){
+
+    if(el.classList.contains("sold")) return;
+
+    // LIMIT
+    if(!el.classList.contains("selected") && selected.length >= maxSeats){
+        alert("You can select only " + maxSeats + " seats");
+        return;
+    }
+
+    // TOGGLE
+    if(el.classList.contains("selected")){
+        el.classList.remove("selected");
+        selected = selected.filter(s => s !== seat);
+    }else{
+        el.classList.remove("best"); // remove yellow
+        el.classList.add("selected");
+        selected.push(seat);
+    }
+
+    updateInputs();
+}
+
+// UPDATE HIDDEN INPUTS + TEXT
+function updateInputs(){
+    let container = document.getElementById("inputs");
+    container.innerHTML = "";
+
+    selected.forEach(seat => {
+        let input = document.createElement("input");
+        input.type = "hidden";
+        input.name = "seats";
+        input.value = seat;
+        container.appendChild(input);
+    });
+
+    // SHOW SELECTED
+    document.getElementById("selectedSeatsText").innerText =
+        selected.length > 0 ? selected.join(", ") : "None";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<!-- 🔙 BACK BUTTON -->
+<div class="top-bar">
+    <a href="/" class="back-btn">⬅</a>
+    <h2>{{movie.name}}</h2>
+</div>
+
+<!-- 🎬 BANNER (TRAILER / IMAGE) -->
+<div class="banner">
+    <iframe src="{{movie.trailer}}" allowfullscreen></iframe>
+</div>
+
+<!-- ⭐ RATING -->
+<div class="rating-box">
+    ⭐ {{movie.rating}} /10 ({{movie.likes}} votes)
+</div>
+
+<!-- 🎥 MOVIE INFO -->
+<div class="info">
+    <p>2h 45m • Action, Drama • UA • 2026</p>
+
+    <div class="tags">
+        <span>2D</span>
+        <span>Telugu</span>
+        <span>Hindi</span>
+    </div>
+</div>
+
+<!-- 📄 DESCRIPTION -->
+<div class="desc-box">
+    <span id="shortText">
+        {{movie.desc[:120]}}...
+    </span>
+
+    <span id="fullText" style="display:none;">
+        {{movie.desc}}
+    </span> 
+
+    <span class="read-more" onclick="toggleText()">Read more</span>
+</div>
+
+<!-- 🔥 TRENDING -->
+<div class="trending">
+    🔥 Trending • 40K tickets booked in last 1 day
+</div>
+
+<!-- 🎟️ BOOK BUTTON -->
+<div class="book-section">
+    <a href="/select/{{movie.name}}" class="book-main-btn">Book Tickets</a>
+</div>
+
+<script>
+function toggleText(){
+    let shortText = document.getElementById("shortText");
+    let fullText = document.getElementById("fullText");
+    let btn = document.querySelector(".read-more");
+
+    if(fullText.style.display === "none"){
+        fullText.style.display = "inline";
+        shortText.style.display = "none";
+        btn.innerText = " Read less";
+    }else{
+        fullText.style.display = "none";
+        shortText.style.display = "inline";
+        btn.innerText = " Read more";
+    }
+}
+</script>
+</body>
+</html>
